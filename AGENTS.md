@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Site copy, the brand and the product categories live in `src/data/site.ts`; pages read from it instead of hard-coding them. Why: one place to change the brand name, contact details and catalogue.
+- Shared layout (header, footer) wraps `<Outlet />` in `src/routes/__root.tsx`; site components live in `src/components/site/`. Why: every page shares one shell.
+- The site is a showcase: no forms and no server-side data. The `inquiries` table in the database is unused (DEPRECATED). Why: the owner chose product and project display over lead capture.
+- Images are CDN assets referenced through `src/assets/*.asset.json` pointers. Why: keeps binaries out of the repo.
+- Colours and fonts are tokens in `src/styles.css`; components use tokens only. Why: one visual system.

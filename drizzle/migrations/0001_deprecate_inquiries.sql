@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.inquiries IS 'DEPRECATED: the site no longer has an inquiry form';
