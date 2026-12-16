@@ -14,6 +14,58 @@ export type Database = {
   }
   public: {
     Tables: {
+      categories: {
+        Row: {
+          applications: NonNullable<Json>
+          created_at: string
+          description: string
+          features: NonNullable<Json>
+          id: string
+          image_alt: string
+          image_url: string
+          name: string
+          series: NonNullable<Json>
+          short: string
+          slug: string
+          sort_order: number
+          specs: NonNullable<Json>
+          tagline: string
+        }
+        ComputedFields: never
+        Insert: {
+          applications?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          features?: NonNullable<Json>
+          id?: string
+          image_alt?: string
+          image_url?: string
+          name: string
+          series?: NonNullable<Json>
+          short?: string
+          slug: string
+          sort_order?: number
+          specs?: NonNullable<Json>
+          tagline?: string
+        }
+        Update: {
+          applications?: NonNullable<Json>
+          created_at?: string
+          description?: string
+          features?: NonNullable<Json>
+          id?: string
+          image_alt?: string
+          image_url?: string
+          name?: string
+          series?: NonNullable<Json>
+          short?: string
+          slug?: string
+          sort_order?: number
+          specs?: NonNullable<Json>
+          tagline?: string
+        }
+        Relationships: []
+      }
       inquiries: {
         Row: {
           company: string | null
@@ -51,15 +103,88 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          category_id: string
+          created_at: string
+          description: string
+          id: string
+          images: NonNullable<Json>
+          model: string | null
+          name: string
+          slug: string
+          sort_order: number
+          specs: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: NonNullable<Json>
+          model?: string | null
+          name: string
+          slug: string
+          sort_order?: number
+          specs?: NonNullable<Json>
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          description?: string
+          id?: string
+          images?: NonNullable<Json>
+          model?: string | null
+          name?: string
+          slug?: string
+          sort_order?: number
+          specs?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -186,6 +311,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const

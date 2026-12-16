@@ -15,6 +15,13 @@
       "when": 1797347943970,
       "tag": "0001_deprecate_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797409107307,
+      "tag": "0002_catalog_admin",
+      "breakpoints": true
     }
   ]
 }
