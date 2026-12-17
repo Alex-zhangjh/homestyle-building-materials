@@ -112,6 +112,7 @@ export type Database = {
           images: NonNullable<Json>
           model: string | null
           name: string
+          series: string
           slug: string
           sort_order: number
           specs: NonNullable<Json>
@@ -125,6 +126,7 @@ export type Database = {
           images?: NonNullable<Json>
           model?: string | null
           name: string
+          series?: string
           slug: string
           sort_order?: number
           specs?: NonNullable<Json>
@@ -137,6 +139,7 @@ export type Database = {
           images?: NonNullable<Json>
           model?: string | null
           name?: string
+          series?: string
           slug?: string
           sort_order?: number
           specs?: NonNullable<Json>
@@ -172,7 +175,24 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      product_series: {
+        Row: {
+          category_id: string | null
+          first_order: number | null
+          product_count: number | null
+          series: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       has_role: {

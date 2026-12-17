@@ -22,6 +22,13 @@
       "when": 1797409107307,
       "tag": "0002_catalog_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797496124586,
+      "tag": "0003_product_series",
+      "breakpoints": true
     }
   ]
 }
