@@ -16,6 +16,7 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as ApiImagesSplatRouteImport } from './routes/api/images.$'
+import { Route as ProductsSlugProductSlugRouteImport } from './routes/products.$slug_.$productSlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const ApiImagesSplatRoute = ApiImagesSplatRouteImport.update({
   path: '/api/images/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsSlugProductSlugRoute = ProductsSlugProductSlugRouteImport.update({
+  id: '/products/$slug_/$productSlug',
+  path: '/products/$slug/$productSlug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/products/$slug': typeof ProductsSlugRoute
   '/products/': typeof ProductsIndexRoute
   '/api/images/$': typeof ApiImagesSplatRoute
+  '/products/$slug/$productSlug': typeof ProductsSlugProductSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/products/$slug': typeof ProductsSlugRoute
   '/products': typeof ProductsIndexRoute
   '/api/images/$': typeof ApiImagesSplatRoute
+  '/products/$slug/$productSlug': typeof ProductsSlugProductSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/products/$slug': typeof ProductsSlugRoute
   '/products/': typeof ProductsIndexRoute
   '/api/images/$': typeof ApiImagesSplatRoute
+  '/products/$slug_/$productSlug': typeof ProductsSlugProductSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/products/$slug'
     | '/products/'
     | '/api/images/$'
+    | '/products/$slug/$productSlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/products/$slug'
     | '/products'
     | '/api/images/$'
+    | '/products/$slug/$productSlug'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/products/$slug'
     | '/products/'
     | '/api/images/$'
+    | '/products/$slug_/$productSlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   ProductsSlugRoute: typeof ProductsSlugRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
   ApiImagesSplatRoute: typeof ApiImagesSplatRoute
+  ProductsSlugProductSlugRoute: typeof ProductsSlugProductSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiImagesSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/$slug_/$productSlug': {
+      id: '/products/$slug_/$productSlug'
+      path: '/products/$slug/$productSlug'
+      fullPath: '/products/$slug/$productSlug'
+      preLoaderRoute: typeof ProductsSlugProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsSlugRoute: ProductsSlugRoute,
   ProductsIndexRoute: ProductsIndexRoute,
   ApiImagesSplatRoute: ApiImagesSplatRoute,
+  ProductsSlugProductSlugRoute: ProductsSlugProductSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

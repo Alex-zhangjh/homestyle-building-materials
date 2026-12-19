@@ -2,14 +2,42 @@ import { createFileRoute, Link, notFound, type ErrorComponentProps } from "@tans
 import { ArrowRight, ChevronRight } from "lucide-react";
 
 import { CategoryCard } from "@/components/site/CategoryCard";
+import { ProductCard } from "@/components/site/ProductCard";
 import { Button } from "@/components/ui/button";
-import { categories, getCategory } from "@/data/site";
+import { PAGE_SIZE, type ProductList } from "@/lib/catalog";
+import { categoriesQuery, productsQuery } from "@/lib/catalog-queries";
 
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => {
-    const category = getCategory(params.slug);
+  validateSearch: (s: Record<string, unknown>): { series?: string; page?: number } => {
+    const series = s["series"];
+    const page = Number(s["page"]);
+    return {
+      ...(typeof series === "string" && series ? { series } : {}),
+      ...(Number.isInteger(page) && page > 1 ? { page } : {}),
+    };
+  },
+  loaderDeps: ({ search }) => ({ series: search.series ?? "", page: search.page ?? 1 }),
+  loader: async ({ params, context, deps }) => {
+    const categories = await context.queryClient.ensureQueryData(categoriesQuery());
+    const category = categories.find((c) => c.slug === params.slug);
     if (!category) throw notFound();
-    return { category };
+    const empty: ProductList = { products: [], total: 0, series: [] };
+    const list = category.id
+      ? await context.queryClient.ensureQueryData(
+          productsQuery({
+            categoryId: category.id,
+            page: deps.page,
+            ...(deps.series ? { series: deps.series } : {}),
+          }),
+        )
+      : empty;
+    return {
+      category,
+      list,
+      others: categories.filter((o) => o.slug !== category.slug),
+      series: deps.series,
+      page: deps.page,
+    };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
@@ -63,8 +91,19 @@ function CategoryError({ error }: ErrorComponentProps) {
 }
 
 function CategoryPage() {
-  const { category: c } = Route.useLoaderData();
-  const others = categories.filter((o) => o.slug !== c.slug);
+  const { category: c, list, others, series, page } = Route.useLoaderData();
+  const pages = Math.max(1, Math.ceil(list.total / PAGE_SIZE));
+  const allCount = list.series.reduce((n, s) => n + s.count, 0);
+  const searchFor = (seriesName: string, p: number) => ({
+    ...(seriesName ? { series: seriesName } : {}),
+    ...(p > 1 ? { page: p } : {}),
+  });
+  const chip = (active: boolean) =>
+    `inline-flex items-center gap-2 border px-3.5 py-1.5 text-sm transition-colors ${
+      active
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-border hover:border-bronze hover:text-bronze"
+    }`;
   return (
     <>
       <section className="border-b border-border">
@@ -88,8 +127,8 @@ function CategoryPage() {
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Button asChild variant="accent" size="xl">
-                <a href="#specifications">
-                  Specifications <ArrowRight aria-hidden="true" />
+                <a href={list.series.length > 0 ? "#catalogue" : "#specifications"}>
+                  {list.series.length > 0 ? "Browse models" : "Specifications"} <ArrowRight aria-hidden="true" />
                 </a>
               </Button>
               <Button asChild variant="outline" size="xl">
@@ -101,10 +140,92 @@ function CategoryPage() {
             src={c.image}
             alt={c.imageAlt}
             fetchPriority="high"
+            width={1200}
+            height={900}
             className="aspect-[4/3] w-full object-cover lg:aspect-auto lg:h-full lg:min-h-[32rem]"
           />
         </div>
       </section>
+
+      {list.series.length > 0 ? (
+        <section id="catalogue" className="scroll-mt-24 border-b border-border py-16 md:py-20">
+          <div className="container-site">
+            <p className="eyebrow">Catalogue</p>
+            <h2 className="mt-4 text-4xl md:text-5xl">
+              {series || `All ${c.name.toLowerCase()}`}
+              <span className="ml-3 align-middle text-base text-muted-foreground">
+                {list.total} {list.total === 1 ? "model" : "models"}
+              </span>
+            </h2>
+            <ul className="mt-8 flex flex-wrap gap-2">
+              <li>
+                <Link
+                  to="/products/$slug"
+                  params={{ slug: c.slug }}
+                  search={{}}
+                  hash="catalogue"
+                  className={chip(!series)}
+                >
+                  All <span className="opacity-60">{allCount}</span>
+                </Link>
+              </li>
+              {list.series.map((s) => (
+                <li key={s.name}>
+                  <Link
+                    to="/products/$slug"
+                    params={{ slug: c.slug }}
+                    search={searchFor(s.name, 1)}
+                    hash="catalogue"
+                    className={chip(series === s.name)}
+                  >
+                    {s.name} <span className="opacity-60">{s.count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {list.products.map((p) => (
+                <ProductCard key={p.id} product={p} categorySlug={c.slug} />
+              ))}
+            </div>
+            {pages > 1 ? (
+              <nav aria-label="Pages" className="mt-12 flex items-center justify-between gap-4">
+                {page > 1 ? (
+                  <Button asChild variant="outline">
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug: c.slug }}
+                      search={searchFor(series, page - 1)}
+                      hash="catalogue"
+                    >
+                      Previous
+                    </Link>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                <p className="text-sm text-muted-foreground">
+                  Page {page} of {pages}
+                </p>
+                {page < pages ? (
+                  <Button asChild variant="outline">
+                    <Link
+                      to="/products/$slug"
+                      params={{ slug: c.slug }}
+                      search={searchFor(series, page + 1)}
+                      hash="catalogue"
+                    >
+                      Next
+                    </Link>
+                  </Button>
+                ) : (
+                  <span />
+                )}
+              </nav>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
 
       <section className="py-20 md:py-24">
         <div className="container-site">

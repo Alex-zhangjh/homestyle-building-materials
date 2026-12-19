@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
-import { categories, projects } from "@/data/site";
+import cases from "@/data/project-cases.json";
+import { projects } from "@/data/site";
+import { useCategories } from "@/hooks/use-categories";
 
 const title = "Projects | Foshan Qike Building Materials";
 const description =
@@ -22,6 +24,7 @@ export const Route = createFileRoute("/projects")({
 });
 
 function ProjectsPage() {
+  const categories = useCategories();
   return (
     <>
       <section className="border-b border-border py-16 md:py-24">
@@ -38,6 +41,30 @@ function ProjectsPage() {
       </section>
 
       <section className="py-16 md:py-24">
+        <div className="container-site">
+          <p className="eyebrow">Completed work</p>
+          <h2 className="mt-4 text-4xl md:text-5xl">Sunroom, pavilion and corridor projects</h2>
+          <ul className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {cases.map((c, i) => (
+              <li key={c.image}>
+                <img
+                  src={c.image}
+                  alt={c.title}
+                  width={1200}
+                  height={900}
+                  loading={i < 3 ? "eager" : "lazy"}
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <p className="eyebrow mt-4">{c.location}</p>
+                <h3 className="mt-1.5 text-2xl leading-snug">{c.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{c.type}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-border py-16 md:py-24">
         <div className="container-site grid gap-x-8 gap-y-16 md:grid-cols-2">
           {projects.map((p, i) => (
             <article key={p.title} className={i === 0 ? "md:col-span-2" : ""}>
@@ -45,8 +72,7 @@ function ProjectsPage() {
                 <img
                   src={p.image}
                   alt={p.imageAlt}
-                  loading={i === 0 ? "eager" : "lazy"}
-                  fetchPriority={i === 0 ? "high" : "auto"}
+                  loading="lazy"
                   className={`w-full object-cover ${i === 0 ? "aspect-[4/3] md:aspect-[21/9]" : "aspect-[4/3]"}`}
                 />
               </div>

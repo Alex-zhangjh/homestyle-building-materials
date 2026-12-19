@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
 
-import { brand, categories } from "@/data/site";
+import { brand, type Category } from "@/data/site";
 
-export function Footer() {
+export function Footer({ categories }: { categories: Category[] }) {
   return (
     <footer className="bg-primary text-primary-foreground">
       <div className="container-site grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1.3fr]">

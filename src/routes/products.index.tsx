@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
-import { categories } from "@/data/site";
+import { useCategories } from "@/hooks/use-categories";
 
 const title = "Products | Foshan Qike Building Materials";
 const description =
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/products/")({
 });
 
 function ProductsPage() {
+  const categories = useCategories();
   return (
     <>
       <section className="border-b border-border py-16 md:py-24">
@@ -31,7 +32,7 @@ function ProductsPage() {
             Doors, windows, tiles and sunrooms
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Five product categories that can be ordered separately or combined into a single
+            Product categories that can be ordered separately or combined into a single
             shipment for your home or project.
           </p>
         </div>

@@ -5,7 +5,7 @@ import heroVilla from "@/assets/hero-villa.jpg.asset.json";
 import projectResidence from "@/assets/project-residence.jpg.asset.json";
 import { CategoryCard } from "@/components/site/CategoryCard";
 import { Button } from "@/components/ui/button";
-import { categories } from "@/data/site";
+import { useCategories } from "@/hooks/use-categories";
 
 const title = "Foshan Qike Building Materials | Doors, Windows, Tiles & Sunrooms";
 const description =
@@ -56,6 +56,7 @@ const steps = [
 ];
 
 function Index() {
+  const categories = useCategories();
   const [first, ...rest] = categories;
   return (
     <>

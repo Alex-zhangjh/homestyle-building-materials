@@ -4,13 +4,13 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { categories } from "@/data/site";
+import type { Category } from "@/data/site";
 import { Logo } from "./Logo";
 
 const navClass =
   "text-sm font-medium text-foreground/75 transition-colors hover:text-foreground data-[status=active]:text-bronze";
 
-export function Header() {
+export function Header({ categories }: { categories: Category[] }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
